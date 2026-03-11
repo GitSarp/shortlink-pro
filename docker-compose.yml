@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: ./app/backend
+      dockerfile: Dockerfile
+    container_name: shortlink-backend
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DB_PATH=/data/shortlink.db
+      - BASE_URL=${BASE_URL:-http://localhost}
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-}
+    volumes:
+      - ./data:/data
+    networks:
+      - shortlink-network
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: .
+      dockerfile: ./nginx/Dockerfile
+    container_name: shortlink-nginx
+    ports:
+      - "${PORT:-8814}:80"
+    depends_on:
+      - backend
+    networks:
+      - shortlink-network
+    restart: unless-stopped
+
+networks:
+  shortlink-network:
+    driver: bridge
